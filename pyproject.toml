@@ -1,0 +1,37 @@
+[project]
+name = "scraper"
+version = "0.1.0"
+description = "A CLI tool to scrape betting data and automate bets"
+authors = [
+    {name = "mharwood",email = "you@example.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click (>=8.3.0,<9.0.0)",
+    "pandas (>=2.3.3,<3.0.0)",
+    "bs4 (>=0.0.2,<0.0.3)",
+    "selenium (>=4.6.0,<5.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "scraper", from = "src/"}]
+
+[project.scripts]
+scraper = "scraper.scraper:cli"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+test = [
+    "pytest (>=8.4.2,<9.0.0)"
+]
+lint = [
+    "black (>=25.9.0,<26.0.0)"
+]
+dev = [
+      { include-group = "test" },
+      { include-group = "lint" },
+]
