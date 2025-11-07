@@ -11,6 +11,7 @@ from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
 from selenium import webdriver
 
+
 @click.group()
 def cli():
     """A CLI tool to scrape betting data and automate bets"""
@@ -36,7 +37,9 @@ def write_races_csv():
 
 def parse_to_html(url) -> str:
     firefox_options = Options()
-    service = Service('/opt/homebrew/bin//geckodriver')
+    firefox_options.add_argument("--headless")
+    firefox_options.binary_location = "/usr/bin/firefox-esr"
+    service = Service("/usr/local/bin/geckodriver")
 
     with webdriver.Firefox(service=service, options=firefox_options) as browser:
         # very long timeout needed for this webpage
@@ -46,7 +49,8 @@ def parse_to_html(url) -> str:
         while retries < max_retries:
             try:
                 browser.get(url)
-                wait = WebDriverWait(browser, 10)
+                # has to be this high on my terrible VPN
+                wait = WebDriverWait(browser, 50)
                 wait.until(
                     EC.presence_of_element_located(
                         (
@@ -59,7 +63,6 @@ def parse_to_html(url) -> str:
             except TimeoutException:
                 retries += 1
                 continue
-                
         html = browser.page_source
     return html
 
@@ -90,7 +93,9 @@ def build_daily_df_races_data(raw_html, day) -> pd.DataFrame:
             if element.name == "div":
                 track = element.get_text()
                 race_no = 0
+                print(element.get_text())
             elif re.match(hr_regex, element.get_text()):
+                print(element.get_text())
                 time = element.get_text()
                 link = base_url + element.get("href")
                 new_row = {
@@ -100,7 +105,6 @@ def build_daily_df_races_data(raw_html, day) -> pd.DataFrame:
                     "race_no": race_no,
                     "link": link,
                 }
-                print(time)
                 df_races_data = df_races_data._append(new_row, ignore_index=True)
 
     return df_races_data

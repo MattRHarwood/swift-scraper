@@ -1,0 +1,8 @@
+services:
+  swift-scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    shm_size: 2g
+    volumes:
+      - ./data:/scraper/data
