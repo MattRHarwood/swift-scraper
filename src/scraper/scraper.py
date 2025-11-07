@@ -3,16 +3,13 @@ import os
 import pandas as pd
 import bs4 as bs
 import re
-import time
-from selenium.webdriver import Chrome
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.remote.remote_connection import LOGGER, logging
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
-
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.firefox.service import Service
+from selenium import webdriver
 
 @click.group()
 def cli():
@@ -38,13 +35,14 @@ def write_races_csv():
 
 
 def parse_to_html(url) -> str:
-    chrome_options = Options()
-    with Chrome(options=chrome_options) as browser:
+    firefox_options = Options()
+    service = Service('/opt/homebrew/bin//geckodriver')
+
+    with webdriver.Firefox(service=service, options=firefox_options) as browser:
         # very long timeout needed for this webpage
         max_retries = 3
         retries = 0
-        browser.set_page_load_timeout(10)
-
+        browser.set_page_load_timeout(30)
         while retries < max_retries:
             try:
                 browser.get(url)
@@ -60,7 +58,8 @@ def parse_to_html(url) -> str:
                 break
             except TimeoutException:
                 retries += 1
-            # browser.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+                continue
+                
         html = browser.page_source
     return html
 
